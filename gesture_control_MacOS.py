@@ -28,9 +28,8 @@ def is_hand_open(hand_landmarks):
 
 
 # Initialize webcam
-cap = cv2.VideoCapture(1)  # Removed cv2.CAP_DSHOW for Mac compatibility
+cap = cv2.VideoCapture(0)  # Removed cv2.CAP_DSHOW for Mac compatibility
 
-# Optional: Set a smaller resolution for performance
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 
@@ -39,7 +38,7 @@ mp_hands = mp.solutions.hands
 hands = mp_hands.Hands(min_detection_confidence=0.7, min_tracking_confidence=0.7)
 mp_draw = mp.solutions.drawing_utils
 
-# Variables to track finger position
+# Variables
 prev_y = None
 prev_y_wr = None
 prev_x_swish = None
@@ -153,7 +152,7 @@ while True:
             distance_thumb_middle = hypot(x_thumb - x_middle, y_thumb - y_middle)
             
             if hand_label == "Right":
-                #If move index and middle finger to the right and extend them start program if not started if started stop
+                
                 if index_up and middle_up:
                     
                     avg_index_middle = (x_index + x_middle // 2)
@@ -170,7 +169,7 @@ while True:
                         if delta_x > WAVE_DISTANCE_THRESHOLD and (current_time - last_wave_time > 1):
                             started_program = not started_program
                             last_wave_time = current_time
-                            #print(f"Detected toggling started program = {started_program}")
+                            print(f"Detected toggling started program = {started_program}")
                 
             
             if started_program:
@@ -193,7 +192,7 @@ while True:
                         cursor_x = int((rigth_hand_coords[0] / w) * screen_width)
                         cursor_y = int((rigth_hand_coords[1] / h) * screen_height)
                         pyautogui.moveTo(cursor_x,cursor_y)
-                        #print(f"Cursor moved")
+                        print(f"Cursor moved")
                         
                     
                     open_hands = [is_hand_open(h) for h in results.multi_hand_landmarks]
@@ -206,8 +205,8 @@ while True:
                         if hand_extended_duration > 2:
                             
                             os.system("""osascript -e 'tell application "System Events" to key code 126 using control down'""")
-                            #print("Opened mission control")
-                            hand_extended_time_start = None  # Reset AFTER trigger
+                            print("Opened mission control")
+                            hand_extended_time_start = None
                     else:
                         
                         if hand_extended_time_start and (time.time() - hand_extended_time_start) > 0.2:
@@ -249,11 +248,11 @@ while True:
                                 if y_middle < scroll_zone_treshold:
                                     
                                     pyautogui.scroll(-9)
-                                    #print("Double Scroll UP")
+                                    print("Double Scroll UP")
                                 elif y_middle > (2* scroll_zone_treshold):
                                     
                                     pyautogui.scroll(9)
-                                    #print("Double Scroll DOWN")
+                                    print("Double Scroll DOWN")
                                 
                             
                             
@@ -261,11 +260,11 @@ while True:
                                 if y_index < scroll_zone_treshold:
                                     
                                     pyautogui.scroll(-4)
-                                    #print("Scrolling UP")
+                                    print("Scrolling UP")
                                 elif y_index > (2 * scroll_zone_treshold):
                                     
                                     pyautogui.scroll(4)
-                                    #print("Scrolling DOWN")
+                                    print("Scrolling DOWN")
                             
                     
                     
@@ -281,28 +280,28 @@ while True:
                                 if x_index < change_zone_treshold and ready_to_change == True:
                                     
                                     pyautogui.hotkey("ctrl","shift","tab")
-                                    #print("Changed Left")
+                                    print("Changed Left")
                                     ready_to_change = False
                                 elif x_index > (2 * change_zone_treshold) and ready_to_change == True:
                                     
                                     pyautogui.hotkey("ctrl","tab")
-                                    #print("Changed Right")
+                                    print("Changed Right")
                                     ready_to_change = False
                                 elif change_zone_treshold <= x_index <= (2* change_zone_treshold):
                                     ready_to_change = True
-                                    #print("Neutral zone")
+                                    print("Neutral zone")
                             else:
                                 ready_to_change = False
                                 
                             if distance_thumb_middle < 10:
                                 
                                 pyautogui.press("f")
-                                #print("Entered/exited fullscreen")
+                                print("Entered/exited fullscreen")
                         
                         if distance_thumb_index < 10 and not in_window_choice_mode:
                             pyautogui.keyDown("command")
                             pyautogui.press("tab")  # Mac-friendly window switch
-                            #print("Pinched fingers,Entered windows choice mode")
+                            print("Pinched fingers,Entered windows choice mode")
                             in_window_choice_mode = True
 
                         if in_window_choice_mode == True:
@@ -318,7 +317,7 @@ while True:
                                     
                                 if prev_hand_state_right == "clenched" and hand_state == "extended":
                                     pyautogui.keyUp("command")  # Press enter
-                                    #print("Clenched fist")
+                                    print("Clenched fist")
                                     in_window_choice_mode = False
                                 prev_hand_state_right = hand_state
                             prev_y_wr = y_wrist
@@ -333,27 +332,27 @@ while True:
                                     pyautogui.keyDown("shift")
                                     pyautogui.press("tab")
                                     pyautogui.keyUp("shift")
-                                    #print("Changed Left")
+                                    print("Changed Left")
                                     ready_to_change = False
                                 elif x_index > (2 * change_zone_treshold) and ready_to_change == True:
                                     
                                     pyautogui.press("tab")
-                                    #print("Changed Right")
+                                    print("Changed Right")
                                     ready_to_change = False
                                 elif change_zone_treshold <= x_index <= (2* change_zone_treshold):
                                     ready_to_change = True
-                                    #print("Neutral zone")
+                                    print("Neutral zone")
                             else:
                                 ready_to_change = False
 
                         if (not index_up and middle_up and not ring_up and not pinky_up and 
                             not in_window_choice_mode and (time.time() - last_close) > CLOSE_COOLDOWN):
-                            pyautogui.hotkey("command", "w")  # Close tab/window on macOS
+                            pyautogui.hotkey("command", "w") 
                             last_close = time.time()
 
-    # cv2.imshow("Motion Control", frame)
-    # if cv2.waitKey(1) & 0xFF == 27:
-    #     break
+    cv2.imshow("Motion Control", frame)
+    if cv2.waitKey(1) & 0xFF == 27:
+        break
 
-# cap.release()
-# cv2.destroyAllWindows()
+cap.release()
+cv2.destroyAllWindows()
